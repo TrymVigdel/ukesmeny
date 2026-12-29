@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ukesmeny">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <!-- Siden henter bare noe over nettet når du limer inn en lenke til en oppskrift eller slår opp en strekkode. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https:; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <title>Ukesmeny og handleliste</title>
@@ -6705,7 +6705,8 @@ async function fetchRecipePage(url) {
   const via = VIA_SITE[siteName(url)];
   url.protocol = 'https:';
   const tries = [url.href];
-  if (via && online) tries.unshift('/hent/' + via + url.pathname + url.search);
+  // GitHub Pages kan ikke hente for oss, så der prøves bare den direkte veien
+  if (via && online && !location.hostname.endsWith('.github.io')) tries.unshift('/hent/' + via + url.pathname + url.search);
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 25000);
   let status = 0;
@@ -6720,8 +6721,7 @@ async function fetchRecipePage(url) {
   } finally { clearTimeout(timer); }
   return { error: status === 404 ? 'Fant ikke oppskriften. Sjekk at lenken er riktig.'
     : !navigator.onLine ? 'Du er ikke på nett. Koble til og prøv igjen.'
-      : via && !online ? siteName(url) + ' kan bare hentes når du bruker ukemenyen på nettadressen. Her kan du åpne oppskriften, kopiere teksten og lime den inn.'
-        : siteName(url) + ' slipper ikke andre til for å lese oppskriften. Åpne den, marker ingrediensene, kopier dem og lim inn teksten her.' };
+      : siteName(url) + ' slipper ikke andre til for å lese oppskriften. Åpne den, marker ingrediensene, kopier dem og lim inn teksten her.' };
 }
 
 const plainText = html => new DOMParser().parseFromString(String(html ?? '').replace(/<(br|\/p|\/li|\/div)[^>]*>/gi, '\n'), 'text/html').body.textContent;
@@ -6845,7 +6845,7 @@ function openImport() {
   const box = openDialog({
     title: 'Legg inn oppskrift', wide: true,
     body: h('div', { class: 'fields' },
-      h('p', {}, 'Lim inn lenken til en oppskrift, så henter jeg ingredienser, fremgangsmåte og næringsinnhold. Du kan også lime inn selve teksten.'),
+      h('p', {}, 'Kopier ingrediensene fra oppskriften og lim dem inn her. Noen lenker kan også hentes direkte.'),
       h('div', {}, field('Lenke eller oppskrift', area), error, status)),
     foot: [h('button', { class: 'btn', type: 'button', onclick: () => box.close() }, 'Avbryt'), button],
   });
@@ -7377,7 +7377,7 @@ function followPointer() {
 /* ---------- Handlelisten til mobilen ---------- */
 
 // En QR-kode kan ikke åpne Notater direkte. Den åpner listen her, og derfra deles den til Notater.
-const PUBLISHED = 'https://precious-gnome-b3e9ed.netlify.app/';
+const PUBLISHED = 'https://trymvigdel.github.io/ukesmeny/';
 const LIST_HASH = '#liste=';
 
 const toBase64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -7691,7 +7691,7 @@ async function shareList(text) {
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // Når appen hentes fram igjen, sjekker den om det ligger en ny utgave ute. Alt er lagret, så den kan lastes på nytt.
-const BUILD = 'afb7bc25ec';
+const BUILD = 'a286881765';
 const busy = () => !!document.querySelector('dialog') || [...document.querySelectorAll('#panel input[type=text], #panel textarea')].some(el => el.value);
 async function checkUpdate() {
   if (document.hidden || !/^https?:$/.test(location.protocol) || busy()) return;
