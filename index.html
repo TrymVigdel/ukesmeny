@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#142b4d">
+<meta name="theme-color" content="#e9eefb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ukesmeny">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="ikon.png">
 <!-- Siden henter bare noe over nettet når du limer inn en lenke til en oppskrift eller slår opp en strekkode. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https:; worker-src 'self'; form-action 'none'; base-uri 'none'">
@@ -802,22 +803,21 @@ html { -webkit-text-size-adjust: 100%; }
   main { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
   #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
 }
-/* Telefon: blått øverst, helt ut i kanten. Den lyse bakgrunnen dekker resten av skjermen. */
+/* Telefon: glassbakgrunnen går helt opp og ut i kantene, og tittelen står i blått rett på den */
 @media (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
-  html { background: var(--brand-dark); }
+  html { background: #e9eefb; }
   body { background: none; min-height: 100vh; min-height: 100dvh; }
-  body::before { top: 0; bottom: auto; height: calc(100vh + 100px); height: calc(100lvh + 100px); background:
+  body::before { inset: -100px -10vw auto; height: calc(100vh + 200px); height: calc(100lvh + 200px); background:
     radial-gradient(38vh 38vh at 8% 12%, rgb(26 140 255 / .42), transparent 70%),
     radial-gradient(42vh 42vh at 95% 30%, rgb(150 100 255 / .32), transparent 70%),
     radial-gradient(40vh 40vh at 10% 70%, rgb(0 200 190 / .3), transparent 70%),
     radial-gradient(36vh 36vh at 90% 95%, rgb(255 140 170 / .3), transparent 70%), #e9eefb; }
-  /* Ingen tittellinje og ingen glass øverst: bare en ensfarget blå kant */
-  header.top { background: var(--brand-dark); box-shadow: none; padding-top: max(env(safe-area-inset-top), 14px); }
-  header.top h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  /* Blå stripe bak klokka, hvis siden går opp bak den */
-  body::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: max(env(safe-area-inset-top), 14px); z-index: 26; background: var(--brand-dark); pointer-events: none; }
+  header.top { background: none; box-shadow: none; padding-top: env(safe-area-inset-top); }
+  header.top h1 { height: auto; margin: 0; padding: 12px 16px 0; line-height: 1.3; font-size: 1.35rem; font-weight: 700; color: var(--brand); }
+  /* Matt glass bak klokka når siden rulles. Det tones ut, så det ikke blir noen kant. */
+  body::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); z-index: 26; pointer-events: none; background: rgb(233 238 251 / .7); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 }
-@media (max-width: 699px) and (prefers-reduced-transparency: reduce) { body::before { display: block; background: #e9eefb; } }
+@media (max-width: 699px) and (prefers-reduced-transparency: reduce) { body::before { display: block; background: #e9eefb; } body::after { background: #e9eefb; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media print { html { background: none; } body::after { display: none; } }
 /* Liggende telefon: samme korte daglinje som stående */
 @media (pointer: coarse) and (max-height: 500px) {
@@ -840,7 +840,7 @@ html { -webkit-text-size-adjust: 100%; }
 </svg>
 <header class="top">
   <div class="top-in">
-    <h1>Ukesmeny og handleliste</h1>
+    <h1>Ukesmeny &amp; handleliste</h1>
     <div role="tablist" aria-label="Sidens deler" id="tabs"></div>
   </div>
 </header>
@@ -7689,7 +7689,7 @@ async function shareList(text) {
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // Når appen hentes fram igjen, sjekker den om det ligger en ny utgave ute. Alt er lagret, så den kan lastes på nytt.
-const BUILD = 'ff966b12dc';
+const BUILD = '1aaec2543f';
 const busy = () => !!document.querySelector('dialog') || [...document.querySelectorAll('#panel input[type=text], #panel textarea')].some(el => el.value);
 async function checkUpdate() {
   if (document.hidden || !/^https?:$/.test(location.protocol) || busy()) return;
