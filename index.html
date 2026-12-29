@@ -811,9 +811,11 @@ html { -webkit-text-size-adjust: 100%; }
     radial-gradient(42vh 42vh at 95% 30%, rgb(150 100 255 / .32), transparent 70%),
     radial-gradient(40vh 40vh at 10% 70%, rgb(0 200 190 / .3), transparent 70%),
     radial-gradient(36vh 36vh at 90% 95%, rgb(255 140 170 / .3), transparent 70%), #e9eefb; }
-  header.top { background: var(--brand-dark); box-shadow: none; }
+  /* Ingen tittellinje og ingen glass øverst: bare en ensfarget blå kant */
+  header.top { background: var(--brand-dark); box-shadow: none; padding-top: max(env(safe-area-inset-top), 14px); }
+  header.top h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Blå stripe bak klokka, hvis siden går opp bak den */
-  body::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); z-index: 26; background: var(--brand-dark); pointer-events: none; }
+  body::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: max(env(safe-area-inset-top), 14px); z-index: 26; background: var(--brand-dark); pointer-events: none; }
 }
 @media (max-width: 699px) and (prefers-reduced-transparency: reduce) { body::before { display: block; background: #e9eefb; } }
 @media print { html { background: none; } body::after { display: none; } }
@@ -7687,7 +7689,7 @@ async function shareList(text) {
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // Når appen hentes fram igjen, sjekker den om det ligger en ny utgave ute. Alt er lagret, så den kan lastes på nytt.
-const BUILD = 'c078433a55';
+const BUILD = 'ff966b12dc';
 const busy = () => !!document.querySelector('dialog') || [...document.querySelectorAll('#panel input[type=text], #panel textarea')].some(el => el.value);
 async function checkUpdate() {
   if (document.hidden || !/^https?:$/.test(location.protocol) || busy()) return;
