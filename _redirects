@@ -1,0 +1,14 @@
+# Lar ukemenyen hente oppskrifter fra sider som ikke kan leses direkte fra nettleseren.
+# Netlify leser denne filen. Den må ligge sammen med index.html.
+/hent/meny.no/*  https://meny.no/:splat  200
+/hent/spar.no/*  https://spar.no/:splat  200
+/hent/kiwi.no/*  https://kiwi.no/:splat  200
+/hent/www.godt.no/*  https://www.godt.no/:splat  200
+/hent/oda.com/*  https://oda.com/:splat  200
+/hent/www.coop.no/*  https://www.coop.no/:splat  200
+/hent/trinesmatblogg.no/*  https://trinesmatblogg.no/:splat  200
+/hent/detgladekjokken.no/*  https://detgladekjokken.no/:splat  200
+/hent/www.tine.no/*  https://www.tine.no/:splat  200
+/hent/www.rema.no/*  https://www.rema.no/:splat  200
+/hent/www.aperitif.no/*  https://www.aperitif.no/:splat  200
+/hent/www.matoppskrift.no/*  https://www.matoppskrift.no/:splat  200
