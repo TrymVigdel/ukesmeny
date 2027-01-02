@@ -805,18 +805,31 @@ html { -webkit-text-size-adjust: 100%; }
 }
 /* Telefon: fanelinja i liquid glass, med samme verdier som i Treningsappen */
 @media (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
-  [role=tablist] { background: rgb(255 255 255 / .55); border: 1px solid rgb(255 255 255 / .8); box-shadow: inset 0 1px 0 #fff, 0 10px 30px rgb(30 50 100 / .22); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); -webkit-touch-callout: none; transition: transform .22s cubic-bezier(.22,1,.36,1); }
-  [role=tablist]:active { transform: scale(1.02); }
+  [role=tablist] { background: rgb(255 255 255 / .55); border: 1px solid rgb(255 255 255 / .8); box-shadow: inset 0 1px 0 #fff, 0 10px 30px rgb(30 50 100 / .22); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); -webkit-touch-callout: none; }
   [role=tab], [role=tab]:hover { color: #3d4a63; }
   [role=tab][aria-selected=true] { color: var(--brand); }
   [role=tab]:focus-visible { outline-color: var(--brand); border-radius: 999px; }
   [role=tab] { -webkit-tap-highlight-color: transparent; }
   /* Ingen ramme etter berøring. Med mus og tastatur beholdes den. */
   @media (hover: none) { [role=tab]:focus, [role=tab]:focus-visible { outline: none; } }
-  .pill { background: linear-gradient(160deg, rgb(255 255 255 / .95), rgb(255 255 255 / .55)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .95), inset 0 1px 1px #fff, inset 0 -2px 6px rgb(26 140 255 / .16), 0 4px 12px rgb(30 50 100 / .18); }
-  .pill.lifted { background: rgb(255 255 255 / .28); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .9), inset 3px 3px 8px rgb(255 255 255 / .9), inset -3px -3px 9px rgb(26 140 255 / .28), 0 8px 22px rgb(30 50 100 / .28); }
+  [role=tablist] { left: 20px; right: 20px; touch-action: none; }
+  [role=tab] { font-weight: 700; font-size: .69rem; white-space: nowrap; }
+  .pill { background: rgb(30 50 100 / .1); box-shadow: none; }
+  .lens { position: absolute; left: 0; top: 0; z-index: 1; visibility: hidden; overflow: hidden; pointer-events: none; border-radius: 999px; background: rgb(255 255 255 / .18); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .9), inset 3px 3px 9px rgb(255 255 255 / .85), inset -3px -4px 10px rgb(26 140 255 / .2), 0 8px 24px rgb(30 50 100 / .28); will-change: transform; }
+  /* To kopier av fanene: midten forstørret, kanten litt mer så den ser bøyd ut */
+  .lens-clip { position: absolute; inset: 0; }
+  .lens-clip.mid { -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 90%); mask-image: radial-gradient(closest-side, #000 74%, transparent 90%); }
+  .lens-clip.edge { -webkit-mask-image: radial-gradient(closest-side, transparent 74%, #000 90%); mask-image: radial-gradient(closest-side, transparent 74%, #000 90%); }
+  .lens-copy { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .lens-tab { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 0; white-space: nowrap; font: 700 .69rem var(--text); color: #3d4a63; }
+  .lens-tab.on { color: var(--brand); }
+  .lens-tab svg { width: 22px; height: 22px; }
+  .lens-rim { position: absolute; inset: 0; border-radius: inherit; padding: 2.5px; opacity: .6; background: conic-gradient(from 20deg, #ff5a7a, #ffd25a, #5ae0a0, #4aa8ff, #b07aff, transparent 45%, transparent 55%, #4aa8ff, #5ae0a0, #ffd25a, #ff5a7a, transparent 95%, #ff5a7a); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 }
 @media (max-width: 699px) and (prefers-reduced-transparency: reduce) { [role=tablist] { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (max-width: 359px) { [role=tablist] { left: 8px; right: 8px; } [role=tab], .lens-tab { font-size: .6rem; } }
+@media (min-width: 700px) and (pointer: fine), (min-width: 700px) and (min-height: 501px) { .lens { display: none; } }
+@media (forced-colors: active) { .lens { display: none; } }
 /* Telefon: glassbakgrunnen går helt opp og ut i kantene, og tittelen står i blått rett på den */
 @media (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
   html { background: #e9eefb; }
@@ -7725,7 +7738,7 @@ async function shareList(text) {
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // Når appen hentes fram igjen, sjekker den om det ligger en ny utgave ute. Alt er lagret, så den kan lastes på nytt.
-const BUILD = '9557dbf413';
+const BUILD = 'ff104d74ac';
 const busy = () => !!document.querySelector('dialog') || [...document.querySelectorAll('#panel input[type=text], #panel textarea')].some(el => el.value);
 async function checkUpdate() {
   if (document.hidden || !/^https?:$/.test(location.protocol) || busy()) return;
@@ -7749,6 +7762,127 @@ function moveCard() {
     input);
 }
 
+/* ---------- Glasslinsen i bunnmenyen på telefon ---------- */
+
+let lens = null; // settes opp av initLens
+
+function initLens(bar) {
+  const LH = 72, PH = 54;
+  const tabs = TABS.map(t => $('tab-' + t[0]));
+  const copy = () => h('div', { class: 'lens-copy' }, tabs.map(b => h('span', { class: 'lens-tab' }, ...[...b.childNodes].map(n => n.cloneNode(true)))));
+  const copies = [copy(), copy()];
+  const glass = h('div', { class: 'lens', 'aria-hidden': 'true' }, h('div', { class: 'lens-clip mid' }, copies[0]), h('div', { class: 'lens-clip edge' }, copies[1]), h('div', { class: 'lens-rim' }));
+  bar.append(glass);
+  const x = { v: 0, speed: 0, to: 0 };  // linsens midtpunkt
+  const up = { v: 0, speed: 0, to: 0 }; // 0 = grå pille, 1 = glasslinse
+  let down = null, held = false, frame = 0, last = 0, lensW = 100, pillW = 80, W = 0, midY = 0;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const mid = el => el.offsetLeft + el.offsetWidth / 2;
+  // Midten av fane nummer i, også midt mellom to
+  const center = i => { const a = clamp(Math.floor(i), 0, tabs.length - 1), b = Math.min(a + 1, tabs.length - 1); return mid(tabs[a]) + (mid(tabs[b]) - mid(tabs[a])) * clamp(i - a, 0, 1); };
+
+  function spring(s, k, c, dt) {
+    if (calm()) { s.v = s.to; s.speed = 0; return; }
+    s.speed += (k * (s.to - s.v) - c * s.speed) * dt;
+    s.v += s.speed * dt;
+  }
+  function draw() {
+    const l = clamp(up.v, 0, 1);
+    const zoom = calm() ? 1 : 1 + .15 * l;
+    const stretch = calm() ? 0 : Math.min(Math.abs(x.speed) / 3500, .22);
+    const sx = (pillW / lensW + (1 - pillW / lensW) * up.v) * (1 + stretch);
+    const sy = (PH / LH + (1 - PH / LH) * up.v) * (1 - stretch * .6);
+    bar.style.transform = calm() || l < .001 ? '' : 'scale(' + (1 + .04 * up.v) + ')';
+    pill.style.transform = 'translate3d(' + (x.v - pillW / 2) + 'px,' + (midY - PH / 2) + 'px,0)';
+    pill.style.opacity = 1 - l;
+    glass.style.transform = 'translate3d(' + (x.v - lensW / 2) + 'px,' + (midY - LH / 2) + 'px,0) scale(' + sx + ',' + sy + ')';
+    glass.style.visibility = l > .02 ? 'visible' : 'hidden';
+    glass.style.opacity = Math.min(1, l * 2.5);
+    copies.forEach((c, i) => {
+      const z = i ? zoom * (1 + .12 * l) : zoom;
+      c.style.transform = 'translate3d(' + (lensW / 2 - z * x.v) + 'px,' + (LH / 2 - z * midY) + 'px,0) scale(' + z + ')';
+    });
+    // Fanene under linsen skjules, så de ikke synes dobbelt gjennom glasset
+    const a = x.v - lensW * sx / 2 + 6, b = x.v + lensW * sx / 2 - 6;
+    for (const tab of tabs) {
+      const from = a - tab.offsetLeft, to = b - tab.offsetLeft;
+      tab.style.webkitMaskImage = tab.style.maskImage = l > .02 ? 'linear-gradient(90deg,#000 ' + from + 'px,transparent ' + from + 'px,transparent ' + to + 'px,#000 ' + to + 'px)' : '';
+    }
+  }
+  function tick(t) {
+    const dt = Math.min((t - last) / 1000 || .016, .032);
+    last = t;
+    // Etter et raskt trykk blir linsen oppe til den har kommet fram
+    up.to = down !== null || (held && Math.abs(x.to - x.v) > 5) ? 1 : 0;
+    for (let i = 0; i < 4; i++) { spring(x, 420, 32, dt / 4); spring(up, 480, 32, dt / 4); }
+    const still = down === null && Math.abs(x.to - x.v) < .3 && Math.abs(x.speed) < 5 && Math.abs(up.v) < .005 && Math.abs(up.speed) < .05;
+    if (still) { x.v = x.to; x.speed = up.v = up.speed = 0; held = false; }
+    draw();
+    frame = still ? 0 : requestAnimationFrame(tick);
+  }
+  const run = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+
+  function sync() {
+    if (!tabs[0].offsetWidth) return;
+    const first = !W;
+    W = bar.clientWidth;
+    midY = tabs[0].offsetTop + tabs[0].offsetHeight / 2;
+    pillW = Math.min(80, tabs[0].offsetWidth + 6);
+    lensW = pillW * 1.25;
+    Object.assign(pill.style, { width: pillW + 'px', height: PH + 'px', transition: 'none' });
+    Object.assign(glass.style, { width: lensW + 'px', height: LH + 'px' });
+    copies.forEach(c => [...c.children].forEach((el, i) => {
+      const tab = tabs[i];
+      Object.assign(el.style, { left: tab.offsetLeft + 'px', top: tab.offsetTop + 'px', width: tab.offsetWidth + 'px', height: tab.offsetHeight + 'px' });
+      el.classList.toggle('on', i === tabIndex());
+    }));
+    if (down === null) x.to = center(tabIndex());
+    if (first) { x.v = x.to; draw(); } else run();
+  }
+  // Sveip på selve siden: pillen følger fingeren uten å bli til linse
+  function follow(step, ms) {
+    x.to = center(tabIndex() - step);
+    if (!ms) { x.v = x.to; x.speed = 0; draw(); } else run();
+  }
+  function off() {
+    if (!W) return;
+    cancelAnimationFrame(frame);
+    frame = W = up.v = up.speed = 0;
+    down = null;
+    bar.style.transform = pill.style.opacity = pill.style.transition = '';
+    glass.style.visibility = 'hidden';
+    for (const tab of tabs) tab.style.webkitMaskImage = tab.style.maskImage = '';
+  }
+
+  // Linjen er skalert opp mens du holder, så fingerens plass regnes tilbake
+  const at = e => { const r = bar.getBoundingClientRect(); return clamp((e.clientX - r.left) * bar.offsetWidth / r.width - bar.clientLeft, lensW / 2 - 8, W - lensW / 2 + 8); };
+  const nearest = px => tabs.reduce((best, tab, i) => (Math.abs(px - mid(tab)) < Math.abs(px - mid(tabs[best])) ? i : best), 0);
+  bar.addEventListener('pointerdown', e => {
+    if (!NARROW.matches || down !== null || e.button > 0) return;
+    down = e.pointerId;
+    held = true;
+    try { bar.setPointerCapture(e.pointerId); } catch { /* virker uten også */ }
+    x.to = at(e);
+    run();
+  });
+  bar.addEventListener('pointermove', e => { if (e.pointerId === down) { x.to = at(e); run(); } });
+  const release = e => {
+    if (e.pointerId !== down) return;
+    down = null;
+    const i = e.type === 'pointerup' ? nearest(at(e)) : tabIndex();
+    x.to = center(i);
+    run();
+    if (i !== tabIndex()) switchTab(TABS[i][0]); // siden byttes først når du slipper
+  };
+  bar.addEventListener('pointerup', release);
+  bar.addEventListener('pointercancel', release);
+  // Pekeren er alt håndtert over. Klikk fra tastatur og skjermleser går som før.
+  bar.addEventListener('click', e => { if (NARROW.matches && e.detail) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+  lens = { sync, follow, off };
+  sync();
+}
+
 /* ---------- Dra og sveip mellom fanene ---------- */
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7757,6 +7891,8 @@ const pill = h('span', { class: 'pill', 'aria-hidden': 'true' });
 
 // Glassboblen ligger bak den valgte fanen og glir til neste
 function movePill() {
+  if (NARROW.matches) return lens?.sync();
+  lens?.off();
   const el = $('tab-' + tab);
   if (!pill.isConnected || !el?.offsetWidth) return;
   Object.assign(pill.style, { width: el.offsetWidth - 2 + 'px', height: el.offsetHeight - 10 + 'px', transform: 'translate(' + (el.offsetLeft + 1) + 'px,' + (el.offsetTop + 5) + 'px)' });
@@ -7770,7 +7906,7 @@ function dragTabs(list) {
     const d = e => { const r = e.getBoundingClientRect(); return Math.abs(x - (r.left + r.width / 2)); };
     return d(el) < d(best) ? el : best;
   });
-  list.addEventListener('pointerdown', e => { swallow = false; if (e.button === 0) drag = { x: e.clientX, id: e.pointerId, moving: false }; });
+  list.addEventListener('pointerdown', e => { swallow = false; if (e.button === 0 && !NARROW.matches) drag = { x: e.clientX, id: e.pointerId, moving: false }; });
   list.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.moving) {
@@ -7828,6 +7964,7 @@ function swipePages(panel) {
     move(panel, x, ms);
     if (s.ghost) move(s.ghost, x + s.side * s.w, ms);
     // Boblen i fanelinja følger fingeren i samme takt
+    if (NARROW.matches) return lens?.follow(x / s.w, ms);
     const now = $('tab-' + tab);
     pill.style.transition = ms ? 'transform ' + ms + 'ms ' + EASE : 'none';
     pill.style.transform = 'translate(' + (now.offsetLeft + 1 - x / s.w * now.offsetWidth) + 'px,' + (now.offsetTop + 5) + 'px)';
@@ -7835,7 +7972,7 @@ function swipePages(panel) {
   const clear = s => {
     s.ghost?.remove();
     panel.style.transition = panel.style.transform = panel.style.opacity = '';
-    pill.style.transition = '';
+    if (!NARROW.matches) pill.style.transition = '';
     movePill();
     document.documentElement.classList.remove('swiping');
   };
@@ -7897,6 +8034,7 @@ function initSwipe() {
   movePill();
   dragTabs($('tabs'));
   swipePages($('panel'));
+  initLens($('tabs'));
   document.fonts?.ready.then(movePill);
 }
 
